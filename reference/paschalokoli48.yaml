@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack Pro v3.1.2</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #6C63FF;
+            --primary-dark: #5A52D5;
+            --secondary: #00D4AA;
+            --bg-dark: #0F0F1A;
+            --bg-card: #1A1A2E;
+            --bg-surface: #16213E;
+            --text-primary: #FFFFFF;
+            --text-secondary: #A0A0B8;
+            --text-muted: #6B6B80;
+            --danger: #FF4757;
+            --warning: #FFA502;
+            --success: #2ED573;
+            --glow: 0 0 20px rgba(108, 99, 255, 0.15);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse at 20% 50%, rgba(108, 99, 255, 0.05) 0%, transparent 60%),
+                        radial-gradient(ellipse at 80% 50%, rgba(0, 212, 170, 0.05) 0%, transparent 60%);
+            z-index: -1;
+        }
+
+        .container { max-width: 480px; margin: 0 auto; padding: 16px; }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            -webkit-text-fill-color: white;
+        }
+
+        .avatar {
+            width: 40px; height: 40px;
+            background: var(--bg-card);
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .avatar:hover { border-color: var(--secondary); box-shadow: 0 0 15px rgba(0, 212, 170, 0.3); }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .stat-card:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: var(--glow); }
+        .stat-card .label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); }
+        .stat-card .value { font-size: 32px; font-weight: 700; margin: 6px 0; }
+        .stat-card .change { font-size: 12px; color: var(--success); }
+        .stat-card.full { grid-column: 1 / -1; }
+
+        /* Ring Progress */
+        .ring-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            margin: 16px 0;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .ring-item { text-align: center; }
+        .ring-item svg { width: 70px; height: 70px; transform: rotate(-90deg); }
+        .ring-item circle {
+            fill: none;
+            stroke-width: 6;
+            cx: 35; cy: 35; r: 28;
+        }
+        .ring-item .bg { stroke: rgba(255,255,255,0.05); }
+        .ring-item .progress { stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+        .ring-item .ring-label { font-size: 11px; color: var(--text-secondary); margin-top: 6px; }
+        .ring-item .ring-value { font-size: 18px; font-weight: 700; }
+
+        /* Activity Feed */
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 24px 0 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .section-title a { color: var(--secondary); font-size: 13px; text-decoration: none; font-weight: 500; }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255,255,255,0.03);
+            transition: all 0.2s;
+        }
+        .activity-item:hover { border-color: rgba(108, 99, 255, 0.2); }
+
+        .activity-icon {
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .activity-icon.run { background: rgba(255, 71, 87, 0.15); color: var(--danger); }
+        .activity-icon.walk { background: rgba(0, 212, 170, 0.15); color: var(--secondary); }
+        .activity-icon.cycle { background: rgba(108, 99, 255, 0.15); color: var(--primary); }
+        .activity-icon.gym { background: rgba(255, 165, 2, 0.15); color: var(--warning); }
+
+        .activity-info { flex: 1; }
+        .activity-info .title { font-weight: 600; font-size: 14px; }
+        .activity-info .meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+        .activity-cal { font-size: 16px; font-weight: 700; color: var(--secondary); }
+
+        /* Chart Area */
+        .chart-container {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 16px 0;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .chart-bars {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            height: 120px;
+            margin-top: 16px;
+            gap: 6px;
+        }
+        .chart-bar-wrapper { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+        .chart-bar {
+            width: 100%;
+            max-width: 32px;
+            border-radius: 6px 6px 2px 2px;
+            transition: height 0.5s ease;
+            min-height: 4px;
+        }
+        .chart-bar-label { font-size: 10px; color: var(--text-muted); margin-top: 6px; }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: rgba(15, 15, 26, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 20px;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            font-size: 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            background: none;
+            padding: 4px 16px;
+        }
+        .nav-item .nav-icon { font-size: 22px; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item:hover { color: var(--text-secondary); }
+
+        /* Auth forms */
+        .auth-form { margin: 40px 0; }
+        .auth-form h2 { font-size: 28px; margin-bottom: 6px; }
+        .auth-form p { color: var(--text-secondary); margin-bottom: 24px; font-size: 14px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); margin-bottom: 6px; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus { border-color: var(--primary); }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 25px rgba(108, 99, 255, 0.3); }
+        .btn-secondary { background: var(--bg-card); border: 1px solid rgba(255,255,255,0.08); }
+        .btn-secondary:hover { border-color: var(--primary); box-shadow: none; transform: none; }
+        .btn-danger { background: linear-gradient(135deg, var(--danger), #c0392b); }
+        .btn-danger:hover { box-shadow: 0 8px 25px rgba(255, 71, 87, 0.3); }
+
+        .link { color: var(--secondary); text-decoration: none; font-weight: 500; }
+        .auth-footer { text-align: center; margin-top: 20px; color: var(--text-secondary); font-size: 14px; }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            z-index: 999;
+            display: none;
+            backdrop-filter: blur(10px);
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+        .toast.show { display: block; animation: slideIn 0.3s ease; }
+        .toast.error { border-color: var(--danger); }
+        .toast.success { border-color: var(--success); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        /* Hidden sections */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* Profile */
+        .profile-header {
+            text-align: center;
+            margin: 24px 0;
+        }
+        .profile-avatar {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px; font-weight: 700;
+            margin: 0 auto 12px;
+        }
+        .profile-name { font-size: 22px; font-weight: 700; }
+        .profile-email { color: var(--text-secondary); font-size: 14px; }
+
+        /* Admin Panel (hidden easter egg) */
+        .admin-panel {
+            background: rgba(255, 71, 87, 0.05);
+            border: 1px solid rgba(255, 71, 87, 0.15);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 16px 0;
+        }
+        .admin-panel h3 { color: var(--danger); font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .admin-panel table { width: 100%; font-size: 12px; border-collapse: collapse; }
+        .admin-panel th, .admin-panel td { padding: 6px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .admin-panel th { color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; font-size: 10px; }
+
+        .hidden { display: none !important; }
+
+        .goal-input-row { display: flex; gap: 8px; margin: 8px 0; }
+        .goal-input-row input { flex: 1; }
+        .goal-input-row button { flex-shrink: 0; width: auto; padding: 14px 20px; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 2px; }
+
+        @media (max-width: 480px) {
+            .container { padding: 12px; }
+            .stat-card .value { font-size: 26px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<div class="container">
+
+    <!-- ===== LOGIN PAGE ===== -->
+    <div id="page-login" class="page active">
+        <div class="auth-form">
+            <div style="text-align:center;margin-bottom:16px;">
+                <div class="logo" style="justify-content:center;font-size:28px;">
+                    <div class="logo-icon" style="width:44px;height:44px;font-size:22px;">FT</div>
+                    FitTrack Pro
+                </div>
+            </div>
+            <h2>Welcome back</h2>
+            <p>Log in to track your fitness journey</p>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="login-email" placeholder="you@example.com" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="login-password" placeholder="••••••••">
+            </div>
+            <button class="btn" onclick="login()">Sign In</button>
+            <div class="auth-footer">
+                Don't have an account? <a href="#" class="link" onclick="showPage('register')">Sign up</a>
+            </div>
+            <div style="text-align:center;margin-top:12px;">
+                <small style="color:var(--text-muted);font-size:11px;">
+                    Demo: admin@fittrack.com / admin123<br>
+                    Or register a new account
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== REGISTER PAGE ===== -->
+    <div id="page-register" class="page">
+        <div class="auth-form">
+            <h2>Create account</h2>
+            <p>Start your fitness journey today</p>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="reg-name" placeholder="John Doe">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="reg-email" placeholder="you@example.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="reg-password" placeholder="Create a password">
+            </div>
+            <button class="btn" onclick="register()">Create Account</button>
+            <div class="auth-footer">
+                Already have an account? <a href="#" class="link" onclick="showPage('login')">Sign in</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <div id="page-dashboard" class="page">
+
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">FT</div>
+                FitTrack
+            </div>
+            <div class="avatar" id="nav-avatar" onclick="showPage('profile')">JD</div>
+        </div>
+
+        <!-- Date greeting -->
+        <div style="margin-bottom:4px;">
+            <span style="font-size:14px;color:var(--text-secondary);" id="greeting">Good morning</span>
+            <span style="font-size:14px;color:var(--text-secondary);"> — </span>
+            <span style="font-size:14px;color:var(--text-secondary);" id="current-date"></span>
+        </div>
+        <h1 style="font-size:28px;font-weight:800;margin-bottom:4px;" id="dash-name">John</h1>
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">Let's crush today's goals 🔥</p>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">Steps</div>
+                <div class="value" id="stat-steps">8,742</div>
+                <div class="change">↑ 12% from yesterday</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Heart Rate</div>
+                <div class="value" id="stat-hr">72</div>
+                <div class="change" style="color:var(--text-secondary);">bpm • resting</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Calories</div>
+                <div class="value" id="stat-cal">1,842</div>
+                <div class="change">kcal burned today</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Active Min</div>
+                <div class="value" id="stat-active">47</div>
+                <div class="change">minutes • <span style="color:var(--warning);">13 to goal</span></div>
+            </div>
+        </div>
+
+        <!-- Ring Progress -->
+        <div class="ring-container">
+            <div class="ring-item">
+                <svg viewBox="0 0 70 70">
+                    <circle class="bg" cx="35" cy="35" r="28"/>
+                    <circle class="progress" id="ring-steps" cx="35" cy="35" r="28" stroke="var(--primary)" stroke-dasharray="176" stroke-dashoffset="70"/>
+                </svg>
+                <div class="ring-value" id="ring-steps-val">8.7k</div>
+                <div class="ring-label">Steps</div>
+            </div>
+            <div class="ring-item">
+                <svg viewBox="0 0 70 70">
+                    <circle class="bg" cx="35" cy="35" r="28"/>
+                    <circle class="progress" id="ring-cal" cx="35" cy="35" r="28" stroke="var(--warning)" stroke-dasharray="176" stroke-dashoffset="88"/>
+                </svg>
+                <div class="ring-value" id="ring-cal-val">1.8k</div>
+                <div class="ring-label">Calories</div>
+            </div>
+            <div class="ring-item">
+                <svg viewBox="0 0 70 70">
+                    <circle class="bg" cx="35" cy="35" r="28"/>
+                    <circle class="progress" id="ring-sleep" cx="35" cy="35" r="28" stroke="var(--secondary)" stroke-dasharray="176" stroke-dashoffset="52"/>
+                </svg>
+                <div class="ring-value" id="ring-sleep-val">7.2h</div>
+                <div class="ring-label">Sleep</div>
+            </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="chart-container">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                    <div style="font-weight:600;">Weekly Steps</div>
+                    <div style="font-size:12px;color:var(--text-secondary
+                    openapi: 3.1.0
+info:
+  version: '1.0'
+  title: paschalokoli48
+servers:
+  - url: http://localhost:3000
+paths:
+  /users/{userId}:
+    get:
+      summary: Get User Info by User ID
+      description: Retrieve the information of the user with the matching user ID.
+      operationId: get-users-userId
+      parameters:
+        - name: userId
+          in: path
+          description: Id of an existing user.
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              examples:
+                Get User Alice Smith:
+                  value:
+                    id: 142
+                    firstName: Alice
+                    lastName: Smith
+                    email: alice.smith@gmail.com
+                    dateOfBirth: '1997-10-31'
+                    emailVerified: true
+                    signUpDate: '2019-08-24'
+        '404':
+          description: User Not Found
+      servers:
+        - url: http://localhost:3000
+    patch:
+      summary: Update User Information
+      description: Update the information of an existing user.
+      operationId: patch-users-userId
+      parameters:
+        - name: userId
+          in: path
+          description: Id of an existing user.
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        description: Patch user properties to update.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                email:
+                  type: string
+                  description: >-
+                    If a new email is given, the user's email verified property
+                    will be set to false.
+                dateOfBirth:
+                  type: string
+            examples:
+              Update First Name:
+                value:
+                  firstName: Rebecca
+              Update Email:
+                value:
+                  email: rebecca@gmail.com
+              Update Last Name & Date of Birth:
+                value:
+                  lastName: Baker
+                  dateOfBirth: '1985-10-02'
+      responses:
+        '200':
+          description: User Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              examples:
+                Updated User Rebecca Baker:
+                  value:
+                    id: 13
+                    firstName: Rebecca
+                    lastName: Baker
+                    email: rebecca@gmail.com
+                    dateOfBirth: '1985-10-02'
+                    emailVerified: false
+                    createDate: '2019-08-24'
+        '404':
+          description: User Not Found
+        '409':
+          description: Email Already Taken
+      servers:
+        - url: http://localhost:3000
+  /user:
+    post:
+      summary: Create New User
+      description: Create a new user.
+      operationId: post-user
+      requestBody:
+        description: Post the necessary fields for the API to create a new user.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                email:
+                  type: string
+                dateOfBirth:
+                  type: string
+                  format: date
+              required:
+                - firstName
+                - lastName
+                - email
+                - dateOfBirth
+            examples:
+              Create User Bob Fellow:
+                value:
+                  firstName: Bob
+                  lastName: Fellow
+                  email: bob.fellow@gmail.com
+                  dateOfBirth: '1996-08-24'
+      responses:
+        '200':
+          description: User Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              examples:
+                New User Bob Fellow:
+                  value:
+                    id: 12
+                    firstName: Bob
+                    lastName: Fellow
+                    email: bob.fellow@gmail.com
+                    dateOfBirth: '1996-08-24'
+                    emailVerified: false
+                    createDate: '2020-11-18'
+        '400':
+          description: Missing Required Information
+        '409':
+          description: Email Already Taken
+      servers:
+        - url: http://localhost:3000
+components:
+  schemas:
+    User:
+      type: object
+      title: User
+      properties:
+        id:
+          type: integer
+          description: Unique identifier for the given user.
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+          format: email
+        dateOfBirth:
+          type: string
+          format: date
+          examples:
+            - '1997-10-31'
+        emailVerified:
+          type: boolean
+          description: Set to true if the user's email has been verified.
+        createDate:
+          type: string
+          description: The date that the user was created.
+          format: date
+      required:
+        - id
+        - firstName
+        - lastName
+        - email
+        - emailVerified
+      examples:
+        - id: 142
+          firstName: Alice
+          lastName: Smith
+          email: alice.smith@gmail.com
+          dateOfBirth: '1997-10-31'
+          emailVerified: true
+          signUpDate: '2019-08-24'
